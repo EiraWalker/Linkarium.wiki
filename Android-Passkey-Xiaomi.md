@@ -1,8 +1,10 @@
 # Android Passkey：小米密码管理器转圈与登记失败
 
-证据核对时间：2026-10-18 08:19。适用于本次 Android 15、Chrome 155.0.8059.79、小米 FIDO 组件 `com.fido.asm` 版本 `220250317` 的排查现场。
+更新日期：2026-10-18。下文保留 08:19 时的排查过程，适用于本次 Android 15、Chrome 155.0.8059.79、小米 FIDO 组件 `com.fido.asm` 版本 `220250317` 的现场。
 
-**当前状态：已验证切换到小米提供程序；小米注册、登录的完整成功验收仍待完成。** 切换提供程序后出现了第二个兼容性错误，不能把切换成功等同于整个问题已解决。
+**当前结论：小米密码管理器未通过注册和登录验收，当前不支持。切换到 Google 密码管理工具后，已在同一手机的 Chrome 中完成注册、退出和再次登录。** 当前支持范围为 Windows 与 Android Chrome ＋ Google 密码管理工具，见[Passkey 支持范围与使用指南](Passkey-Compatibility)。
+
+网站侧的连接方式提示修复已部署并推送，提交为 [`39de0c7`](https://github.com/EiraWalker/Linkarium/commit/39de0c77c1fdac3737a342867cd77c9db583c493)。修复后，小米端完成指纹和本地创建，Chrome 仍报缺少 `publicKeyAlgorithm`，Firefox 报缺少 `transports`；返回结果未交回网页，网站未完成登记。该响应格式问题仍未解决。
 
 ## 现象与定位
 
@@ -121,9 +123,9 @@ PublicKeyCredentialDescriptor(
 
 该修复位于 `backend/runtime/authentication.py` 的 `_options`。它保留实际记录，不硬编码小米设备判断；缺少连接方式记录的旧凭据仍保持“未知”，不伪造为 `internal`。
 
-本次本地工作树已实现上述修复，并新增 `test_saved_transports_are_retained_in_registration_and_login_options`，检查 `internal`、`usb/nfc`、`internal/hybrid` 和空记录在注册、登录参数中的处理。现有相关测试日志显示 **35 项测试通过**。
+08:19 时，本地工作树已实现上述修复，并新增 `test_saved_transports_are_retained_in_registration_and_login_options`，检查 `internal`、`usb/nfc`、`internal/hybrid` 和空记录在注册、登录参数中的处理。当时相关测试日志显示 **35 项测试通过**。
 
-截至本记录核对时，该代码改动尚在本地工作树，**尚不能据此宣称修复已发布，或小米真机创建和登录已全部通过**。
+后续修复已发布，后端验证共运行 223 项测试，220 项通过、3 项平台相关跳过。小米真机复验仍遇到前述响应格式错误，**不能据此宣称小米创建和登录已经通过**。
 
 ## 完整验收条件
 
